@@ -1,0 +1,17 @@
+id,group,stage,operation,scope,passed,failed
+correct,control,pass,ADD,active,256,0
+correct,control,pass,SUB,active,256,0
+correct,control,pass,AND,active,256,0
+correct,control,pass,OR,active,256,0
+correct,control,pass,SLT,active,256,0
+correct,control,pass,RES5,reserved,256,0
+correct,control,pass,RES6,reserved,256,0
+correct,control,pass,RES7,reserved,256,0
+unsigned,control,fail,ADD,active,256,0
+unsigned,control,fail,SUB,active,256,0
+unsigned,control,fail,AND,active,256,0
+unsigned,control,fail,OR,active,256,0
+unsigned,control,fail,SLT,active,128,128
+unsigned,control,fail,RES5,reserved,256,0
+unsigned,control,fail,RES6,reserved,256,0
+unsigned,control,fail,RES7,reserved,256,0

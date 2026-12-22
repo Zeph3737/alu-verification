@@ -1,0 +1,2 @@
+Icarus Verilog version 14.0 (devel) ()
+Icarus Verilog runtime version 14.0 (devel) ()

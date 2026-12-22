@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predict the output • 4-bit ALU</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f4;color:#132d40;font:16px/1.48 system-ui,sans-serif}main{max-width:730px;margin:auto;padding:5vh 18px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header,small{font:bold 12px/1.5 monospace;letter-spacing:.07em;text-transform:uppercase;color:#116861}h1{font:normal clamp(32px,6vw,46px) Georgia;margin:20px 0 8px}p{margin:6px 0 16px}article{background:white;box-shadow:0 8px 28px #17364c0c;border:1px solid #d5e0e4;border-radius:17px;margin:22px 0 12px;overflow:hidden}section{padding:clamp(16px,4vw,28px)}.screen{background:#102d40;color:#effafa}.screen small{color:#8de6d1}.row{margin-top:15px;justify-content:space-around}strong,code{font:600 clamp(24px,6vw,40px) monospace;letter-spacing:.06em}.row div{text-align:center}.row span{display:block;color:#a4c6cf;font:13px monospace;margin:0 0 6px}.row b{font-size:20px;color:#9ce6d4}button{background:white;color:#17374a;border:1px solid #c8d7df;border-radius:9px;padding:13px;cursor:pointer;font:600 15px system-ui}button:hover,button:focus-visible{border-color:#087566;background:#f0fbf8}button:disabled{cursor:default}#options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}#options button{font:600 21px monospace;letter-spacing:.13em}#options .yes{background:#d6f5ec;color:#005547;border-color:#41a594}#options .no{background:#fff1e6;color:#913708;border-color:#e19b63}#why{margin-top:20px;border-top:1px solid #e0eced;padding-top:16px}#trace{white-space:pre-wrap;font:14px/1.65 monospace;color:#234c58}#next{color:white;background:#0b6a60;flex-grow:1}#next:disabled{background:#dae4e6;color:#496474}footer{font-size:13px;color:#496474}#progress{display:flex;gap:5px;margin-top:16px}i{height:5px;flex:1;border-radius:4px;background:#cedde0}i.on{background:#09786d}#prompt{font-weight:bold;font-size:18px}
+</style>
+<main><header><div>Digital design / 4-bit ALU</div><span id="count"></span></header><div id="progress"></div>
+<h1>Predict the output</h1><p>Choose the four bits the ALU should return. Then compare your prediction with the saved Icarus Verilog simulations.</p>
+<article><section class="screen"><small id="op"></small><div class="row"><div><span>INPUT A</span><strong id="a"></strong></div><b id="symbol"></b><div><span>INPUT B</span><strong id="b"></strong></div><b>→</b><div><span>OUTPUT Y</span><strong id="y">????</strong></div></div></section>
+<section><div id="prompt"></div><div id="options"></div><div id="why" aria-live="polite" hidden><b id="mark"></b><p id="desc"></p><div id="trace"></div></div></section></article>
+<footer><button id="restart">Restart</button><span id="score"></span><button id="next" disabled>Next test →</button></footer>
+<p style="font-size:13px;color:#4a616d;margin-top:20px">S1, S2 and S3 are the three generated circuits. The unsigned control is a separate circuit with a deliberate comparison bug. Each question uses one saved input combination.</p></main>
+<script>
+const tests=[{"code":"001","a":0,"b":1,"name":"Subtract","sign":"−","question":"What happens one step below zero?","options":[0,1,15,8],"why":"Four bits give 16 patterns. Counting backward from 0000 wraps to 1111. That pattern means 15 unsigned or −1 signed.","expected":"1111","rows":["1111","1111","1111","1111"]},{"code":"000","a":15,"b":1,"name":"Add","sign":"+","question":"Which four bits fit in the output?","options":[0,15,1,8],"why":"15 + 1 = 16, written 10000. The high bit falls outside the four-bit output, leaving 0000.","expected":"0000","rows":["0000","0000","0000","0000"]},{"code":"000","a":1,"b":1,"name":"Add","sign":"+","question":"Which bit receives the carry?","options":[0,1,3,2],"why":"Adding two ones gives binary 10. A faulty circuit using XOR would give 0000 here. For 1 + 2, both circuits would return 0011, hiding the bug.","expected":"0010","rows":["0010","0010","0010","0010"]},{"code":"010","a":10,"b":6,"name":"Bitwise AND","sign":"&","question":"Keep a 1 only where both inputs have a 1.","options":[14,2,12,0],"why":"Only the 2 column has a 1 in both inputs. That leaves 0010.","expected":"0010","rows":["0010","0010","0010","0010"]},{"code":"011","a":10,"b":6,"name":"Bitwise OR","sign":"|","question":"Keep a 1 where either input has a 1.","options":[14,4,12,15],"why":"The 8, 4 and 2 columns each have at least one 1. Only the rightmost column stays zero.","expected":"1110","rows":["1110","1110","1110","1110"]},{"code":"100","a":8,"b":7,"name":"Signed less-than","sign":"<","question":"Is A smaller than B? True gives 0001.","options":[0,7,1,8],"why":"The signed bit weights are −8, 4, 2 and 1. So 1000 is −8, which is less than 7. The faulty control sees positive 8 instead. This is one of 128 pairs that expose the bug.","expected":"0001","rows":["0001","0001","0001","0000"]},{"code":"100","a":15,"b":15,"name":"Signed less-than","sign":"<","question":"Do two equal values pass a strict less-than check?","options":[1,15,8,0],"why":"Both inputs mean −1. Neither is smaller. A faulty ≤ comparison would return 0001, which is why equality is worth testing.","expected":"0000","rows":["0000","0000","0000","0000"]},{"code":"101","a":15,"b":1,"name":"Unused opcode","sign":"·","question":"This operation is unused. What does the specification require?","options":[14,0,15,1],"why":"The specification requires zero for codes 5, 6 and 7. Those three codes add 3 × 256 = 768 checks to the 1,280 active cases, for 2,048 per submission.","expected":"0000","rows":["0000","0000","0000","0000"]}];
+const el=id=>document.getElementById(id), bits=n=>n.toString(2).padStart(4,'0');
+let current=0,score=0,locked=false;
+function show(){
+ const t=tests[current];locked=false;
+ el('count').textContent='Test '+(current+1)+' / '+tests.length;
+ el('progress').innerHTML=tests.map((_,i)=>i<=current?'<i class="on"></i>':'<i></i>').join('');
+ el('op').textContent=t.name+'  /  op '+t.code;el('a').textContent=bits(t.a);el('b').textContent=bits(t.b);el('symbol').textContent=t.sign;el('y').textContent='????';
+ el('why').hidden=true;el('next').disabled=true;el('next').textContent=current===tests.length-1?'Try again':'Next test →';
+ el('prompt').textContent=t.question;el('options').replaceChildren();
+ el('score').textContent=score+' correct';
+ for(const opt of t.options){
+   const btn=document.createElement('button');btn.textContent=bits(opt);
+   btn.onclick=()=>{
+    if(locked)return;locked=true;
+    const right=btn.textContent===t.expected;if(right)score++;
+    for(const b of el('options').children){b.disabled=true;if(b.textContent===t.expected)b.className='yes';else if(b===btn)b.className='no'}
+    el('y').textContent=t.expected;el('mark').textContent=right?'Correct.':'Expected '+t.expected+' — you chose '+btn.textContent+'.';
+    el('desc').textContent=t.why;
+    el('trace').textContent='S1 '+t.rows[0]+'   S2 '+t.rows[1]+'   S3 '+t.rows[2]+'\nUnsigned control '+t.rows[3]+(t.rows[3]===t.expected?' · match':' · mismatch');
+    el('why').hidden=false;el('score').textContent=score+' / '+(current+1)+' correct';el('next').disabled=false;
+   };el('options').append(btn);
+ }
+}
+function reset(){current=0;score=0;show()}
+el('restart').onclick=reset;el('next').onclick=()=>{if(++current===tests.length)reset();else show()};show()
+</script></html>

@@ -1,0 +1,5 @@
+$ iverilog -g2001 -Wall -s drive -o sim.vvp drive.v dut.v
+dut.v:1: warning: timescale for alu4 inherited from another file.
+drive.v:2: ...: The inherited timescale is here.
+$ vvp sim.vvp
+drive.v:19: $finish called at 2048000 (1ps)

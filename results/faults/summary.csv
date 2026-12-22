@@ -1,0 +1,7 @@
+fault,five_tests,targeted_six,exhaustive,mismatches,op,a,b,a_signed,b_signed,expected,actual,status
+ADD without carry,0,1,1,148,ADD,1,1,1,1,0010,0000,mismatch
+Reversed SUB,1,1,1,224,SUB,0,1,0,1,1111,0001,mismatch
+OR instead of AND,1,1,1,240,AND,0,1,0,1,0000,0001,mismatch
+XOR instead of OR,0,1,1,175,OR,1,1,1,1,0001,0000,mismatch
+Unsigned SLT,0,1,1,128,SLT,0,8,0,-8,0000,0001,mismatch
+Inclusive SLT,0,1,1,16,SLT,0,0,0,0,0000,0001,mismatch
